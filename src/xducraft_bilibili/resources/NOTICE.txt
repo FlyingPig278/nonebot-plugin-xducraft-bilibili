@@ -1,0 +1,46 @@
+Video card renderer and graphics
+================================
+The video path in card.py adapts DynamicPicGenerator.py, PicGenerator.py,
+and the mask helpers from Little-UNIkeEN-Bot / StarBot. The adapter changes
+only the supported input (a plain-text Bilibili video dynamic), image loading,
+canvas allocation and handling of missing images. It keeps the original
+"Designed By StarBot" footer. See LICENSE and THIRD_PARTY_NOTICES.md in the
+package distribution for the AGPL-3.0 and the Little-UNIkeEN-Bot MIT notice.
+
+Little-UNIkeEN-Bot (Copyright (C) 2022 UNIkeEN)
+https://github.com/UNIkeEN/Little-UNIkeEN-Bot/tree/df0cd91ebf2060e7daf94e3f131a7cae4c094e64/plugins/BilibiliApiV3
+
+StarBot by Starlwr (AGPL-3.0)
+https://github.com/Starlwr/StarBot/tree/b72d1f8105281fc2cde793766672f19639da81eb/starbot
+
+The unchanged bundled PNGs business.png, personal.png, vip.png, mask.png,
+time.png and tv.png are the assets from the resource directories above.
+No separate license declarations for those graphics were found in the upstream
+source trees; any third-party rights in the depicted marks remain with their
+respective owners.
+
+Noto Color Emoji (emoji.ttf)
+===========================
+Copyright 2013 Google Inc. SIL Open Font License 1.1; see NOTO-OFL.txt.
+The bundled font matches the original Google font byte-for-byte:
+https://github.com/googlefonts/noto-emoji/tree/0447355ade750dd92d759b97fcbfaa546394556b/fonts
+SHA-256: 21fc478e003fc871200ba3bcf4215295a80e06a5c1b96f5368adc2183956f01a
+
+Single-code-point emoji list (emoji-characters.txt)
+==================================================
+Derived from Unicode Emoji 16.0's emoji-test.txt by retaining all rows with
+only one code point, sorting the distinct code points and writing their
+UTF-8 characters in order. Unicode License V3; see UNICODE-LICENSE.txt.
+https://www.unicode.org/Public/emoji/16.0/emoji-test.txt
+
+Alibaba PuHuiTi Regular (normal.ttf)
+===================================
+The original normal.ttf identifies as Alibaba PuHuiTi R / Alibaba-PuHuiTi-R,
+version 1.00, Copyright (c) 2019 Alibaba (China) Co., Ltd. All rights reserved.
+It contains no license description or license URL and declares OS/2 fsType 4
+(Preview & Print Embedding). No grant to redistribute this exact font file
+was verified, and neither project's software license is a font license.
+This bundle uses the unchanged file from the Little-UNIkeEN-Bot revision above.
+Confirm the applicable font terms before redistributing this build.
+SHA-256:
+bb1a50f0ae2e0ab26ec16850850d2f02879684629e262a62be1422055f1b1416

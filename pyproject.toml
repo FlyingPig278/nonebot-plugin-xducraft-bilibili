@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77,<81", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nonebot-plugin-xducraft-bilibili"
+version = "0.1.0"
+description = "Push illustrated Bilibili video updates to subscribed OneBot v11 groups."
+readme = "README.md"
+requires-python = ">=3.9,<4"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+dependencies = [
+    "nonebot2~=2.4.3",
+    "nonebot-adapter-onebot~=2.4.6",
+    "nonebot-plugin-apscheduler~=0.5.0",
+    "nonebot-plugin-xducraft-core[onebot]>=0.3.0,<0.4.0",
+    "pydantic>=2,<3",
+    "httpx~=0.28.1",
+    "platformdirs>=4,<5",
+    "Pillow~=11.3.0",
+]
+
+[project.urls]
+Repository = "https://github.com/FlyingPig278/nonebot-plugin-xducraft-bilibili"
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9", "pytest-asyncio>=0.24,<1", "build>=1.2,<2"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+xducraft_bilibili = ["resources/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
