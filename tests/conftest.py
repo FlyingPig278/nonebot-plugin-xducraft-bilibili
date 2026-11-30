@@ -15,7 +15,7 @@ _env.setenv("XDUCRAFT_CONFIG_DB", str(_root / "configuration.sqlite3"))
 _cwd = Path.cwd()
 try:
     os.chdir(_root)
-    nonebot.init(driver="~fastapi", _env_file=(), web_admin_enabled=False)
+    nonebot.init(driver="~none", _env_file=(), web_admin_enabled=False)
     assert nonebot.load_plugin("xducraft_bilibili") is not None
 finally:
     os.chdir(_cwd)
