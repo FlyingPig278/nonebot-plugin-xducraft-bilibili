@@ -26,7 +26,7 @@ python -m pip install /path/to/nonebot-plugin-xducraft-bilibili
 
 ## 排查投稿查询
 
-用运行 NoneBot 的 Python 执行 `scripts/diagnose.py <UID>`，按提示输入 `SESSDATA`。另一次加 `--full-session` 可以对照同一账号的浏览器会话。脚本只显示登录状态、接口状态和视频数量，不保存输入、不写订阅记录，也不发送群消息。若遇到 `412`，等至少 15 分钟再做下一轮对照。
+用运行 NoneBot 的 Python 执行 `scripts/diagnose.py <UID>`，按提示粘贴 `SESSDATA`，确认字符数后手动输入 `RUN`。加 `--with-buvid3` 可分别输入两个值，加 `--full-session` 可对照同一账号的浏览器会话。也可以加 `--check-only`，只检查输入格式，不联网。脚本不显示或保存凭据，不写订阅记录，也不发送群消息。若遇到 `412`，等至少 15 分钟再做下一轮对照。
 
 ## 开发
 
