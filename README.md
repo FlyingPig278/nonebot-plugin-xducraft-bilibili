@@ -24,6 +24,10 @@ python -m pip install /path/to/nonebot-plugin-xducraft-bilibili
 
 群订阅由 Core 保存。投稿记录和发送进度保存在 `<XDUCRAFT_DATA_DIR>/plugins/bilibili/delivery.sqlite3`。备份或迁移时把它和 Core 配置一起保留。
 
+## 排查投稿查询
+
+用运行 NoneBot 的 Python 执行 `scripts/diagnose.py <UID>`，按提示输入 `SESSDATA`。另一次加 `--full-session` 可以对照同一账号的浏览器会话。脚本只显示登录状态、接口状态和视频数量，不保存输入、不写订阅记录，也不发送群消息。若遇到 `412`，等至少 15 分钟再做下一轮对照。
+
 ## 开发
 
 ```bash

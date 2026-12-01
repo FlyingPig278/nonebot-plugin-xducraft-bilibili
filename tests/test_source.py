@@ -132,9 +132,20 @@ async def test_recent_rejects_malformed_payload_instead_of_reporting_no_uploads(
 @pytest.mark.asyncio
 async def test_recent_exposes_upstream_backoff(response):
     async with httpx.AsyncClient(transport=_transport(response)) as client:
-        with pytest.raises(SourceError) as error:
+        with pytest.raises(SourceError, match=_UPLOADS) as error:
             await BilibiliSource(client).recent("2")
     assert error.value.backoff is True
+
+
+async def test_navigation_block_reports_its_endpoint_and_stops():
+    def handle(request):
+        assert request.url.path == _NAV
+        return httpx.Response(412)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+        with pytest.raises(SourceError, match=f"{_NAV}: .*HTTP 412") as error:
+            await BilibiliSource(client).recent("2")
+    assert error.value.backoff
 
 
 @pytest.mark.asyncio

@@ -124,6 +124,7 @@ class BilibiliSource:
     async def _get(
         self, path: str, *, referer: str = _HOME, allow_guest: bool = False
     ) -> dict[str, Any]:
+        endpoint = path.partition("?")[0]
         try:
             response = await asyncio.wait_for(
                 self._client.get(
@@ -135,24 +136,24 @@ class BilibiliSource:
                 timeout=_TIMEOUT,
             )
         except (asyncio.TimeoutError, httpx.RequestError):
-            raise SourceError("Bilibili API request failed") from None
+            raise SourceError(f"{endpoint}: Bilibili API request failed") from None
         if not response.is_success:
             raise SourceError(
-                f"Bilibili API returned HTTP {response.status_code}",
+                f"{endpoint}: Bilibili API returned HTTP {response.status_code}",
                 backoff=response.status_code in _BLOCK_HTTP,
             )
         try:
             envelope = _object(response.json())
         except ValueError:
-            raise SourceError("Bilibili API did not return JSON") from None
+            raise SourceError(f"{endpoint}: Bilibili API did not return JSON") from None
         code = envelope.get("code")
         if type(code) is not int:
-            raise SourceError("Bilibili API response has no valid status code")
+            raise SourceError(f"{endpoint}: Bilibili API response has no valid status code")
         if code != 0 and not (allow_guest and code == -101):
-            raise SourceError(f"Bilibili API returned code {code}", backoff=code in _BLOCK_API)
+            raise SourceError(f"{endpoint}: Bilibili API returned code {code}", backoff=code in _BLOCK_API)
         data = _object(envelope.get("data"))
         if data.get("v_voucher") or data.get("is_risk") is True:
-            raise SourceError("Bilibili API requires verification", backoff=True)
+            raise SourceError(f"{endpoint}: Bilibili API requires verification", backoff=True)
         return data
 
     async def _navigation_key(self) -> str:
