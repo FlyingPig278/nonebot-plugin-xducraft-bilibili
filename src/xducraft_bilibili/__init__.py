@@ -69,4 +69,5 @@ async def check_videos():
         await _poller.tick(
             path, active, _generation, bots, client, config.sessdata.get_secret_value(),
             buvid3=config.buvid3.get_secret_value(),
+            cookie_header=config.cookie_header.get_secret_value(),
         )

@@ -36,11 +36,13 @@ class Poller:
         sessdata: str,
         *,
         buvid3: str = "",
+        cookie_header: str = "",
     ) -> None:
         if self._sessdata != sessdata:
             self._sessdata = sessdata
-            self.backoff_until = 0.0
-        source = BilibiliSource(client, sessdata, buvid3=buvid3)
+            if not cookie_header:
+                self.backoff_until = 0.0
+        source = BilibiliSource(client, sessdata, buvid3=buvid3, cookie_header=cookie_header)
         with State(path) as state:
             state.align(active)
             by_uid: dict[str, list[Subscription]] = defaultdict(list)

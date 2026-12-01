@@ -51,9 +51,16 @@ async def test_discovery_scope_defaults_and_group_validation(plugin):
         with pytest.raises(ConfigurationError):
             await update_config("bilibili", {"set": {"buvid3": invalid}})
     assert properties["buvid3"]["writeOnly"] is True
+    assert properties["cookie_header"]["writeOnly"] is True
+    for invalid in (
+        "Cookie: SESSDATA=token", "buvid3=device", "SESSDATA=", "SESSDATA=a; SESSDATA=b",
+        "SESSDATA=token\r\n", "SESSDATA=has space", "SESSDATA=非凭据", "SESSDATA=" + "x" * 16384,
+    ):
+        with pytest.raises(ConfigurationError):
+            await update_config("bilibili", {"set": {"cookie_header": invalid}})
 
 
-async def test_scheduled_requests_pick_up_and_clear_buvid3_without_restart(plugin, monkeypatch):
+async def test_scheduled_requests_apply_cookie_precedence_and_restore_fallback(plugin, monkeypatch):
     from nonebot.adapters.onebot.v11 import Bot
     from xducraft_bot.shared.configuration import set_plugin_enabled, update_config
 
@@ -82,12 +89,18 @@ async def test_scheduled_requests_pick_up_and_clear_buvid3_without_restart(plugi
     await plugin.check_videos()
     await update_config("bilibili", {"set": {"buvid3": "  example-device  "}})
     await plugin.check_videos()
+    legacy = "SESSDATA=example%2Ctest-token; buvid3=example-device"
+    complete = "buvid3=other-device; SESSDATA=other%2Ctoken; DedeUserID=42"
+    await update_config("bilibili", {"set": {"cookie_header": f"  {complete} "}})
+    await plugin.check_videos()
+    await update_config("bilibili", {"unset": ["cookie_header"]})
+    await plugin.check_videos()
     await update_config("bilibili", {"unset": ["buvid3"]})
     await plugin.check_videos()
     base = "SESSDATA=example%2Ctest-token"
     assert received == [
         (path, cookie)
-        for cookie in (base, f"{base}; buvid3=example-device", base)
+        for cookie in (base, legacy, complete, legacy, base)
         for path in ("/x/web-interface/nav", "/x/space/wbi/arc/search")
     ]
 
@@ -110,11 +123,11 @@ def rig(plugin, tmp_path, monkeypatch):
     def video(last, date):
         return Video("BV1xx411c7M" + last, f"标题 {last}", date, "", 120, "作者")
 
-    async def tick(*, poller=None, bots=None, sessdata="", buvid3=""):
+    async def tick(*, poller=None, bots=None, sessdata="", buvid3="", cookie_header=""):
         async with httpx.AsyncClient() as client:
             await (poller or polling.Poller()).tick(
                 path, dict(active), active.get, [bot] if bots is None else bots, client, sessdata,
-                buvid3=buvid3,
+                buvid3=buvid3, cookie_header=cookie_header,
             )
 
     return active, source, card, bot, video, tick, path
@@ -217,6 +230,8 @@ async def test_rate_limit_skips_other_uids_until_credential_changes(rig):
     poller = Poller()
     await tick(poller=poller)
     await tick(poller=poller, buvid3="new-device")
+    await tick(poller=poller, cookie_header="SESSDATA=another-session")
+    await tick(poller=poller, sessdata="other-fallback", cookie_header="SESSDATA=another-session")
     source.recent.assert_awaited_once_with("2")
     source.recent.side_effect = None
     source.recent.return_value = []

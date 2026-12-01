@@ -148,13 +148,13 @@ async def test_navigation_block_reports_its_endpoint_and_stops():
     assert error.value.backoff
 
 
-@pytest.mark.parametrize("buvid3", ["", "example-device"])
+@pytest.mark.parametrize("buvid3,cookie_header,expected", [
+    ("", "", "SESSDATA=explicit%2Ccredential"),
+    ("example-device", "", "SESSDATA=explicit%2Ccredential; buvid3=example-device"),
+    ("example-device", "SESSDATA=full%2Ccookie; other=1", "SESSDATA=full%2Ccookie; other=1"),
+])
 @pytest.mark.asyncio
-async def test_credentials_are_not_forwarded_on_redirect(buvid3):
-    expected = "SESSDATA=explicit%2Ccredential"
-    if buvid3:
-        expected += "; buvid3=example-device"
-
+async def test_credentials_are_not_forwarded_on_redirect(buvid3, cookie_header, expected):
     def handle(request: httpx.Request) -> httpx.Response:
         assert request.url.host == "api.bilibili.com"
         assert request.method == "GET"
@@ -166,7 +166,7 @@ async def test_credentials_are_not_forwarded_on_redirect(buvid3):
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handle), follow_redirects=True) as client:
         with pytest.raises(SourceError, match="HTTP 302"):
-            await BilibiliSource(client, "explicit%2Ccredential", buvid3=buvid3).recent("2")
+            await BilibiliSource(client, "explicit%2Ccredential", buvid3=buvid3, cookie_header=cookie_header).recent("2")
 
 
 @pytest.mark.asyncio
