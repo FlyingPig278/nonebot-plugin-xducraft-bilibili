@@ -34,11 +34,13 @@ class Poller:
         bots: Iterable[Bot],
         client: httpx.AsyncClient,
         sessdata: str,
+        *,
+        buvid3: str = "",
     ) -> None:
         if self._sessdata != sessdata:
             self._sessdata = sessdata
             self.backoff_until = 0.0
-        source = BilibiliSource(client, sessdata)
+        source = BilibiliSource(client, sessdata, buvid3=buvid3)
         with State(path) as state:
             state.align(active)
             by_uid: dict[str, list[Subscription]] = defaultdict(list)

@@ -110,14 +110,17 @@ def _parse_video(row: dict[str, Any]) -> Video:
 
 
 class BilibiliSource:
-    def __init__(self, client: httpx.AsyncClient, sessdata: str = "") -> None:
+    def __init__(self, client: httpx.AsyncClient, sessdata: str = "", *, buvid3: str = "") -> None:
         self._client = client
         self._headers = {
             "User-Agent": _USER_AGENT,
             "Accept": "application/json",
         }
         if sessdata:
-            self._headers["Cookie"] = f"SESSDATA={sessdata}"
+            cookie = f"SESSDATA={sessdata}"
+            if buvid3:
+                cookie += f"; buvid3={buvid3}"
+            self._headers["Cookie"] = cookie
         self._mixin = ""
         self._key_expires = 0.0
 

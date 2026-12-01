@@ -64,6 +64,9 @@ async def check_videos():
     path = _state_path()
     if not active and not path.exists():
         return
-    sessdata = get_config(PLUGIN_ID).sessdata.get_secret_value()
+    config = get_config(PLUGIN_ID)
     async with httpx.AsyncClient(timeout=10.0) as client:
-        await _poller.tick(path, active, _generation, bots, client, sessdata)
+        await _poller.tick(
+            path, active, _generation, bots, client, config.sessdata.get_secret_value(),
+            buvid3=config.buvid3.get_secret_value(),
+        )
